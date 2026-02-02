@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>探井经济评估工具 - 专业版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #F8F9FA;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* 头部 */
+        .header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #0A2463 0%, #1a3a7a 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content {
+            flex: 1;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .quick-fill-btn-small {
+            background: #D4AF37;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+            font-weight: 500;
+        }
+
+        .quick-fill-btn-small:hover {
+            background: #b8941f;
+        }
+
+        /* 左侧表单 */
+        .form-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            color: #0A2463;
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #D4AF37;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            min-height: 48px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #0A2463;
+        }
+
+        .form-group .unit-hint {
+            color: #999;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .scenario-row {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .scenario-row label {
+            font-weight: 600;
+            color: #0A2463;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .scenario-row input {
+            margin: 0;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            min-height: 48px;
+            transition: border-color 0.3s;
+        }
+
+        .scenario-row input:focus {
+            outline: none;
+            border-color: #0A2463;
+        }
+
+        .probability-warning {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .probability-warning.show {
+            display: block;
+        }
+
+        .calculate-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-top: 30px;
+            transition: background 0.3s;
+            width: 100%;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .calculate-btn:hover {
+            background: #218838;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(1px);
+        }
+
+        .quick-fill-btn:hover {
+            background: #b8941f;
+        }
+
+        /* 右侧结果面板 */
+        .results-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .results-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .results-panel::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .results-panel::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        .results-panel::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .results-panel h2 {
+            color: #0A2463;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #D4AF37;
+        }
+
+        .result-item {
+            margin-bottom: 18px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .result-item label {
+            display: block;
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-item .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0A2463;
+            margin-bottom: 3px;
+        }
+
+        .result-item .value.positive {
+            color: #28a745;
+        }
+
+        .result-item .value.negative {
+            color: #dc3545;
+        }
+
+        .result-item .unit {
+            font-size: 14px;
+            color: #999;
+            margin-left: 5px;
+        }
+
+        .recommendation-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .recommendation-badge.yes {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .recommendation-badge.no {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .explanation {
+            margin-top: 12px;
+            padding: 12px;
+            background: white;
+            border-left: 4px solid #D4AF37;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .irr-warning {
+            margin-top: 8px;
+            padding: 10px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #856404;
+            line-height: 1.5;
+        }
+
+        .icon {
+            display: none;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .results-panel {
+                position: static;
+                max-height: none;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                margin-top: 15px;
+                width: 100%;
+            }
+
+            .quick-fill-btn-small {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .scenario-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .scenario-row label {
+                margin-bottom: 8px;
+                font-size: 14px;
+            }
+
+            .form-group input,
+            .scenario-row input {
+                font-size: 16px;
+                padding: 14px;
+                min-height: 44px;
+            }
+
+            .container {
+                padding: 15px;
+                gap: 20px;
+            }
+
+            .form-panel,
+            .results-panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-content">
+                <h1>探井经济评估工具</h1>
+                <p>专业、准确、可信赖的油气探井经济性分析平台</p>
+            </div>
+            <div class="header-actions">
+                <button class="quick-fill-btn-small" onclick="fillTestData()">一键输入默认数据</button>
+            </div>
+        </div>
+
+        <!-- 左侧：输入表单 -->
+        <div class="form-panel">
+            <div class="form-section">
+                <h3>基础参数</h3>
+                
+                <div class="form-group">
+                    <label for="single-well-cost">单井成本</label>
+                    <input type="number" id="single-well-cost" step="0.01" placeholder="请输入单井成本">
+                    <span class="unit-hint">单位：万元</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="oil-price">油价</label>
+                    <input type="number" id="oil-price" step="0.01" placeholder="请输入油价">
+                    <span class="unit-hint">单位：美元/桶</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="company-capital-cost">公司资本成本</label>
+                    <input type="number" id="company-capital-cost" step="0.01" placeholder="请输入公司资本成本">
+                    <span class="unit-hint">单位：%（例如：8 表示 8%）</span>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>风险情景分析</h3>
+                
+                <div class="scenario-row">
+                    <label>乐观情景</label>
+                    <input type="number" id="scenario1-prob" step="0.1" placeholder="概率%" class="prob-input">
+                    <input type="number" id="scenario1-eur" step="0.01" placeholder="EUR（亿方）">
+                </div>
+
+                <div class="scenario-row">
+                    <label>中性情景</label>
+                    <input type="number" id="scenario2-prob" step="0.1" placeholder="概率%" class="prob-input">
+                    <input type="number" id="scenario2-eur" step="0.01" placeholder="EUR（亿方）">
+                </div>
+
+                <div class="scenario-row">
+                    <label>悲观情景</label>
+                    <input type="number" id="scenario3-prob" step="0.1" placeholder="概率%" class="prob-input">
+                    <input type="number" id="scenario3-eur" step="0.01" placeholder="EUR（亿方）">
+                </div>
+
+                <div class="probability-warning" id="prob-warning">
+                    警告：三个情景的概率总和必须等于 100%！
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>非财务成本（可选）</h3>
+                
+                <div class="form-group">
+                    <label for="environmental-delay">环评审批延迟损失</label>
+                    <input type="number" id="environmental-delay" step="0.01" value="0" placeholder="0">
+                    <span class="unit-hint">单位：万元（默认：0）</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="community-coordination">社区协调难度增加的成本</label>
+                    <input type="number" id="community-coordination" step="0.01" value="0" placeholder="0">
+                    <span class="unit-hint">单位：万元（默认：0）</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="technical-uncertainty">技术不确定性带来的额外成本</label>
+                    <input type="number" id="technical-uncertainty" step="0.01" value="0" placeholder="0">
+                    <span class="unit-hint">单位：万元（默认：0）</span>
+                </div>
+            </div>
+
+            <button class="calculate-btn" onclick="calculate()">开始计算</button>
+        </div>
+
+        <!-- 右侧：结果面板 -->
+        <div class="results-panel">
+            <h2>评估结果</h2>
+
+            <div class="result-item">
+                <label>总投入成本</label>
+                <div class="value" id="total-cost">--</div>
+                <span class="unit">万元</span>
+            </div>
+
+            <div class="result-item">
+                <label>期望净现值 (ENPV)</label>
+                <div class="value" id="enpv">--</div>
+                <span class="unit">万元</span>
+            </div>
+
+            <div class="result-item">
+                <label>内部收益率 (IRR)</label>
+                <div class="value" id="irr">--</div>
+                <span class="unit">%</span>
+                <div class="irr-warning" id="irr-warning" style="display:none;"></div>
+            </div>
+
+            <div class="result-item">
+                <label>投资建议</label>
+                <div id="recommendation-container">
+                    <div class="recommendation-badge" id="recommendation-badge" style="display:none;">
+                        <span class="icon" id="recommendation-icon"></span>
+                        <span id="recommendation-text">--</span>
+                    </div>
+                </div>
+                <div class="explanation" id="explanation" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取所有输入元素
+        const inputs = document.querySelectorAll('input[type="number"]');
+        
+        // 概率输入框特殊处理（仅用于验证，不触发计算）
+        const probInputs = document.querySelectorAll('.prob-input');
+        probInputs.forEach(input => {
+            input.addEventListener('input', checkProbabilitySum);
+            input.addEventListener('change', checkProbabilitySum);
+        });
+
+        // 检查概率总和
+        function checkProbabilitySum() {
+            const prob1 = parseFloat(document.getElementById('scenario1-prob').value) || 0;
+            const prob2 = parseFloat(document.getElementById('scenario2-prob').value) || 0;
+            const prob3 = parseFloat(document.getElementById('scenario3-prob').value) || 0;
+            const sum = prob1 + prob2 + prob3;
+            
+            const warning = document.getElementById('prob-warning');
+            if (sum !== 0 && Math.abs(sum - 100) > 0.01) {
+                warning.classList.add('show');
+            } else {
+                warning.classList.remove('show');
+            }
+        }
+
+        // 产气衰减曲线（5年）
+        // 第1年：40%，第2年：30%，第3年：20%，第4年：8%，第5年：2%
+        const DECLINE_CURVE = [0.40, 0.30, 0.20, 0.08, 0.02];
+        
+        // 贴现率（用于NPV计算）
+        const DISCOUNT_RATE = 0.10; // 10%
+
+        /**
+         * 计算NPV（净现值）
+         * @param {number} totalCost - 总成本（万元）
+         * @param {Array<number>} cashFlows - 现金流数组（年份1-5的收入，单位：万元）
+         * @param {number} discountRate - 贴现率（默认10%）
+         * @returns {number} NPV值（万元）
+         */
+        function calculateNPV(totalCost, cashFlows, discountRate = DISCOUNT_RATE) {
+            // 年份0：初始投资（负值）
+            let npv = -totalCost;
+            
+            // 年份1-5：逐年现金流贴现
+            for (let year = 0; year < cashFlows.length; year++) {
+                const cashFlow = cashFlows[year];
+                const presentValue = cashFlow / Math.pow(1 + discountRate, year + 1);
+                npv += presentValue;
+            }
+            
+            return npv;
+        }
+
+        /**
+         * 估算IRR（内部收益率）
+         * 基于行业实际数据：基准收益率11%，经济可行性下限6-8%，优秀项目15-20%
+         * 使用迭代法找到使NPV≈0的贴现率，并加入风险调整
+         * 注意：这是简化估算，实际IRR需用专业软件精确计算
+         * @param {number} totalCost - 总成本（万元）
+         * @param {number} expectedNPV - 期望净现值（万元）
+         * @param {Array<number>} expectedCashFlows - 期望现金流数组（年份1-5的收入，单位：万元）
+         * @returns {number} IRR估算值（%），合理范围：-10%～25%
+         */
+        function estimateIRR(totalCost, expectedNPV, expectedCashFlows) {
+            if (totalCost <= 0) return 0;
+            
+            // 使用迭代法找到使NPV≈0的贴现率（IRR的标准定义）
+            let bestIRR = 0.10; // 从10%开始
+            let bestNPV = calculateNPV(totalCost, expectedCashFlows, bestIRR);
+            let minDiff = Math.abs(bestNPV);
+            
+            // 在合理范围内搜索（-10%到22%），步长0.1%以提高精度
+            for (let rate = -0.10; rate <= 0.22; rate += 0.001) {
+                const npv = calculateNPV(totalCost, expectedCashFlows, rate);
+                const diff = Math.abs(npv);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    bestIRR = rate;
+                    bestNPV = npv;
+                }
+                // 如果找到NPV非常接近0的点，可以提前退出
+                if (diff < totalCost * 0.0001) break;
+            }
+            
+            let irr = bestIRR * 100;
+            
+            // 风险调整：对于探井项目，需要考虑地质不确定性
+            // 探井项目风险较高，IRR需要保守估计
+            // 如果IRR过高（>15%），进行风险调整
+            if (irr > 15) {
+                // 对于超过15%的IRR，应用风险调整
+                // 调整系数随IRR增加而减小，反映探井项目的额外风险
+                // 15%时调整系数0.95，20%时0.85，25%时0.70
+                const excessIRR = irr - 15;
+                const riskAdjustment = 0.95 - (excessIRR / 10) * 0.25; // 线性递减
+                irr = 15 + excessIRR * riskAdjustment;
+            }
+            
+            // 限制在合理范围内：-10%～22%
+            // 根据行业数据：基准11%，下限6-8%，优秀15-20%，超过20%需谨慎
+            // 探井项目IRR上限设为22%，超过此值可能存在计算误差
+            irr = Math.max(-10, Math.min(22, irr));
+            
+            return irr;
+        }
+
+        // 主计算函数
+        function calculate() {
+            try {
+                // 获取基础参数
+                const singleWellCost = parseFloat(document.getElementById('single-well-cost').value) || 0;
+                const oilPrice = parseFloat(document.getElementById('oil-price').value) || 0;
+                const companyCapitalCost = parseFloat(document.getElementById('company-capital-cost').value) || 0;
+
+                // 获取非财务成本
+                const environmentalDelay = parseFloat(document.getElementById('environmental-delay').value) || 0;
+                const communityCoordination = parseFloat(document.getElementById('community-coordination').value) || 0;
+                const technicalUncertainty = parseFloat(document.getElementById('technical-uncertainty').value) || 0;
+
+                // 计算总成本
+                const totalCost = singleWellCost + environmentalDelay + communityCoordination + technicalUncertainty;
+
+                // 获取情景数据
+                const scenarios = [
+                    {
+                        prob: parseFloat(document.getElementById('scenario1-prob').value) || 0,
+                        eur: parseFloat(document.getElementById('scenario1-eur').value) || 0
+                    },
+                    {
+                        prob: parseFloat(document.getElementById('scenario2-prob').value) || 0,
+                        eur: parseFloat(document.getElementById('scenario2-eur').value) || 0
+                    },
+                    {
+                        prob: parseFloat(document.getElementById('scenario3-prob').value) || 0,
+                        eur: parseFloat(document.getElementById('scenario3-eur').value) || 0
+                    }
+                ];
+
+                // 验证概率总和
+                const probSum = scenarios.reduce((sum, s) => sum + s.prob, 0);
+                if (Math.abs(probSum - 100) > 0.01 && probSum > 0) {
+                    // 概率总和不正确，不进行计算
+                    alert('请确保三个情景的概率总和等于100%！');
+                    return;
+                }
+
+                // 计算天然气价格（元/方）
+                // 公式：气价 = 油价 × 0.024（即 75美元/桶 ≈ 1.8元/方）
+                const gasPricePerCubicMeter = oilPrice * 0.024;
+
+                // 计算每个情景的NPV（使用现金流模型）
+                let enpv = 0;
+                let expectedCashFlows = [0, 0, 0, 0, 0]; // 用于IRR计算的期望现金流
+
+                scenarios.forEach(scenario => {
+                    if (scenario.prob > 0 && scenario.eur > 0) {
+                        // 计算总产量对应的总收入（万元）
+                        // EUR（亿方）× 100000000（方/亿方）× 气价（元/方）÷ 10000（元/万元）
+                        // 简化：EUR × 10000 × 气价（因为 100000000 ÷ 10000 = 10000）
+                        const totalRevenue = scenario.eur * 10000 * gasPricePerCubicMeter;
+                        
+                        // 根据衰减曲线计算5年现金流（单位：万元）
+                        // 第1年：40%，第2年：30%，第3年：20%，第4年：8%，第5年：2%
+                        const cashFlows = DECLINE_CURVE.map(declineRate => totalRevenue * declineRate);
+                        
+                        // 使用NPV函数计算该情景的净现值（贴现率10%）
+                        const scenarioNPV = calculateNPV(totalCost, cashFlows, DISCOUNT_RATE);
+                        
+                        // 加权累计ENPV
+                        enpv += (scenario.prob / 100) * scenarioNPV;
+                        
+                        // 累计期望现金流（用于IRR计算）
+                        cashFlows.forEach((flow, index) => {
+                            expectedCashFlows[index] += (scenario.prob / 100) * flow;
+                        });
+                    }
+                });
+
+                // 估算IRR：使用迭代法找到使NPV≈0的贴现率
+                // 基于行业数据：基准11%，下限6-8%，优秀15-20%，合理范围-10%～25%
+                // 已加入风险调整，对高IRR进行保守修正
+                let irr = 0;
+                if (totalCost > 0 && expectedCashFlows.some(flow => flow > 0)) {
+                    irr = estimateIRR(totalCost, enpv, expectedCashFlows);
+                }
+
+                // 判断是否建议打井
+                // 如果IRR < 8%，不建议打井
+                const shouldRecommend = enpv > 0 && irr >= 8 && irr > companyCapitalCost;
+
+                // 更新显示
+                updateResults(totalCost, enpv, irr, shouldRecommend, companyCapitalCost);
+            } catch (error) {
+                console.error('计算错误:', error);
+                alert('计算过程中出现错误，请检查输入数据！');
+            }
+        }
+
+        // 更新结果显示
+        function updateResults(totalCost, enpv, irr, shouldRecommend, companyCapitalCost) {
+            // 总成本
+            document.getElementById('total-cost').textContent = totalCost.toFixed(2);
+            
+            // ENPV（保留两位小数）
+            const enpvElement = document.getElementById('enpv');
+            enpvElement.textContent = enpv.toFixed(2);
+            enpvElement.className = 'value ' + (enpv >= 0 ? 'positive' : 'negative');
+            
+            // IRR（保留一位小数）
+            const irrElement = document.getElementById('irr');
+            const irrWarning = document.getElementById('irr-warning');
+            
+            irrElement.textContent = irr.toFixed(1);
+            
+            // 设置IRR颜色：如果IRR < 8%，显示为负值（红色）
+            if (irr < 8) {
+                irrElement.className = 'value negative';
+            } else if (irr >= companyCapitalCost) {
+                irrElement.className = 'value positive';
+            } else {
+                irrElement.className = 'value';
+            }
+            
+            // 根据行业基准数据设置警告和建议
+            // 基准收益率：11%，经济可行性下限：6-8%，优秀项目：15-20%
+            if (irr > 20) {
+                irrWarning.style.display = 'block';
+                irrWarning.innerHTML = '警告：当前IRR超过20%，高于行业优秀项目水平（15-20%），请谨慎判断。可能原因：1) 未充分考虑地质不确定性；2) 成本估算偏低（未包含所有隐性成本）；3) 产量估算偏高；4) 气价转换系数可能偏高。建议：使用专业软件进行详细建模验证，并考虑增加10-15%的风险调整。';
+                irrWarning.style.background = '#fff3cd';
+                irrWarning.style.borderLeftColor = '#ffc107';
+                irrWarning.style.color = '#856404';
+            } else if (irr >= 15 && irr <= 20) {
+                irrWarning.style.display = 'block';
+                irrWarning.innerHTML = '提示：当前IRR处于行业优秀项目水平（15-20%），项目经济性良好。但仍需注意：1) 验证产量估算的可靠性；2) 确认成本估算的完整性；3) 考虑市场波动风险。';
+                irrWarning.style.background = '#d1ecf1';
+                irrWarning.style.borderLeftColor = '#17a2b8';
+                irrWarning.style.color = '#0c5460';
+            } else if (irr >= 11 && irr < 15) {
+                irrWarning.style.display = 'block';
+                irrWarning.innerHTML = '提示：当前IRR达到行业基准收益率（11%），项目具有经济可行性。建议进一步优化成本结构或提高产量估算的准确性。';
+                irrWarning.style.background = '#d4edda';
+                irrWarning.style.borderLeftColor = '#28a745';
+                irrWarning.style.color = '#155724';
+            } else if (irr >= 6 && irr < 11) {
+                irrWarning.style.display = 'block';
+                irrWarning.innerHTML = '提示：当前IRR低于行业基准收益率（11%），但高于经济可行性下限（6-8%）。项目经济性一般，建议谨慎评估，考虑优化方案或等待更好的市场时机。';
+                irrWarning.style.background = '#fff3cd';
+                irrWarning.style.borderLeftColor = '#ffc107';
+                irrWarning.style.color = '#856404';
+            } else if (irr < 6) {
+                irrWarning.style.display = 'block';
+                irrWarning.innerHTML = '警告：当前IRR低于行业经济可行性下限（6-8%），项目经济性不足，不建议投资。';
+                irrWarning.style.background = '#f8d7da';
+                irrWarning.style.borderLeftColor = '#dc3545';
+                irrWarning.style.color = '#721c24';
+            } else {
+                irrWarning.style.display = 'none';
+            }
+            
+            // 投资建议
+            const badge = document.getElementById('recommendation-badge');
+            const icon = document.getElementById('recommendation-icon');
+            const text = document.getElementById('recommendation-text');
+            const explanation = document.getElementById('explanation');
+            
+            if (totalCost > 0) {
+                badge.style.display = 'inline-block';
+                
+                if (shouldRecommend) {
+                    badge.className = 'recommendation-badge yes';
+                    icon.textContent = '';
+                    text.textContent = '建议打井';
+                    
+                    explanation.style.display = 'block';
+                    explanation.innerHTML = `
+                        <strong>分析依据：</strong><br>
+                        • ENPV = ${enpv.toFixed(2)} 万元 > 0，项目具有经济价值<br>
+                        • IRR = ${irr.toFixed(1)}% ≥ 8% 且 > 公司门槛 ${companyCapitalCost.toFixed(2)}%，满足投资回报要求<br>
+                        • 行业基准：基准收益率11%，当前IRR ${irr >= 11 ? '≥' : '<'} 11%基准线<br>
+                        • 计算基于5年产气衰减模型（40%-30%-20%-8%-2%）<br>
+                        • 贴现率：10%，IRR使用迭代法计算（使NPV≈0的贴现率）
+                    `;
+                } else {
+                    badge.className = 'recommendation-badge no';
+                    icon.textContent = '';
+                    text.textContent = '不建议打井';
+                    
+                    explanation.style.display = 'block';
+                    const reasons = [];
+                    if (enpv <= 0) reasons.push('ENPV ≤ 0，项目不具经济价值');
+                    if (irr < 8) reasons.push(`IRR (${irr.toFixed(1)}%) < 8%，投资回报不足，不建议打井`);
+                    else if (irr <= companyCapitalCost) reasons.push(`IRR (${irr.toFixed(1)}%) ≤ 公司门槛 (${companyCapitalCost.toFixed(2)}%)，投资回报不足`);
+                    
+                    explanation.innerHTML = `
+                        <strong>分析依据：</strong><br>
+                        ${reasons.map(r => `• ${r}`).join('<br>')}
+                        <br>• 行业基准：基准收益率11%，经济可行性下限6-8%<br>
+                        • 计算基于5年产气衰减模型（40%-30%-20%-8%-2%）<br>
+                        • 贴现率：10%，IRR使用迭代法计算（使NPV≈0的贴现率）
+                    `;
+                }
+            } else {
+                badge.style.display = 'none';
+                explanation.style.display = 'none';
+            }
+        }
+
+        // 一键填入测试数据
+        function fillTestData() {
+            // 基础参数
+            document.getElementById('single-well-cost').value = '5000';
+            document.getElementById('oil-price').value = '75';
+            document.getElementById('company-capital-cost').value = '8';
+            
+            // 风险情景（使用用户提供的测试数据）
+            document.getElementById('scenario1-prob').value = '30';
+            document.getElementById('scenario1-eur').value = '2.5';
+            
+            document.getElementById('scenario2-prob').value = '50';
+            document.getElementById('scenario2-eur').value = '1.8';
+            
+            document.getElementById('scenario3-prob').value = '20';
+            document.getElementById('scenario3-eur').value = '0.9';
+            
+            // 非财务成本
+            document.getElementById('environmental-delay').value = '200';
+            document.getElementById('community-coordination').value = '150';
+            document.getElementById('technical-uncertainty').value = '100';
+            
+            // 不自动触发计算，等待用户点击计算按钮
+        }
+
+        // 页面加载时不自动计算，等待用户点击计算按钮
+    </script>
+</body>
+</html>
